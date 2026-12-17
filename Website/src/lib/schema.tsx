@@ -15,7 +15,7 @@ export function siteJsonLd() {
         url: SITE.studio.url,
         email: SITE.email,
         logo: `${SITE.url}/brand/share.jpg`,
-        sameAs: ["https://x.com/TheRedactedUnit", "https://bsky.app/profile/theredactedunit.com", "https://www.youtube.com/@hushstudiosofficial", "https://www.tiktok.com/@theredactedunit", "https://patreon.com/TheRedactedUnit"],
+        sameAs: ["https://x.com/TheRedactedUnit", "https://bsky.app/profile/theredactedunit.com", "https://www.youtube.com/@hushstudiosofficial", "https://www.tiktok.com/@theredactedunit", "https://www.instagram.com/theredactedunit/", "https://patreon.com/TheRedactedUnit"],
       },
       {
         "@type": "PodcastSeries",

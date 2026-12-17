@@ -51,6 +51,7 @@ export const SOCIAL = [
   { name: "Bluesky", href: "https://bsky.app/profile/theredactedunit.com", icon: "bluesky" },
   { name: "YouTube", href: "https://www.youtube.com/@hushstudiosofficial", icon: "youtube" },
   { name: "TikTok", href: "https://www.tiktok.com/@theredactedunit", icon: "tiktok" },
+  { name: "Instagram", href: "https://www.instagram.com/theredactedunit/", icon: "instagram" },
 ] as const;
 
 export const NAV = [
