@@ -34,6 +34,7 @@ const MENUS: Record<string, MenuGroup[]> = {
         { label: "Postmortem", href: "/episodes?show=postmortem" },
         { label: "The Seven Planes", href: "/episodes?show=t7p" },
         { label: "Special Events", href: "/episodes?show=events" },
+        { label: "What's on Mars", href: "/episodes?show=mars" },
         { label: "CORRUPTED", href: "/corrupted", soon: true, teaser: true },
       ],
     },

@@ -68,6 +68,7 @@ const nextConfig: NextConfig = {
       // Transcripts are served from tru.show, so anything under /transcripts goes there with the same path
       { source: "/transcripts/:path*", destination: "https://www.tru.show/transcripts/:path*", permanent: false },
       // URLs people guess; each lands where the thing actually lives
+      { source: "/whats-on-mars", destination: "/episodes?show=mars", permanent: false },
       { source: "/contact", destination: "/press#contact", permanent: false },
       { source: "/newsletter", destination: "/#alerts", permanent: false },
       { source: "/rss", destination: "https://feeds.acast.com/public/shows/68dfd04b043c361f82e093c0", permanent: false },

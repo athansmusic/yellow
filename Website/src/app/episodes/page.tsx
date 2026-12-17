@@ -12,6 +12,8 @@ import { getEarlyEpisodes } from "@/lib/early";
 import { Arrow } from "@/components/Icons";
 import { JsonLd, breadcrumbJsonLd } from "@/lib/schema";
 import { eventSlug } from "@/lib/eventPlatforms";
+import { YouTubeLite } from "@/components/YouTubeLite";
+import mars from "@/data/whats-on-mars.json";
 
 export const metadata: Metadata = {
   title: "Episodes",
@@ -25,6 +27,7 @@ const SHOWS = [
   { id: "postmortem", label: "Postmortem" },
   { id: "t7p", label: "The Seven Planes", short: "Seven Planes" },
   { id: "events", label: "Special Events", short: "Events" },
+  { id: "mars", label: "What's on Mars", short: "On Mars" },
   { id: "corrupted", label: "CORRUPTED", soon: true, href: "/corrupted" },
 ] as const;
 type Show = (typeof SHOWS)[number]["id"];
@@ -70,12 +73,12 @@ export default async function EpisodesPage({ searchParams }: { searchParams: Pro
   const base: Episode[] =
     show === "t7p" ? t7p
     : show === "events" ? specials
-    : show === "corrupted" ? []
+    : show === "corrupted" || show === "mars" ? []
     : show === "postmortem" ? (season === "bonus" ? bonusPM : seasonalPM.filter((e) => String(e.season ?? 1) === season))
     : season === "minisodes" ? minisodes
     : episodes.filter((e) => String(e.season ?? 1) === season);
 
-  const sectionAll: Episode[] = show === "t7p" ? t7p : show === "events" ? specials : show === "postmortem" ? postmortems : show === "corrupted" ? [] : [...episodes, ...minisodes];
+  const sectionAll: Episode[] = show === "t7p" ? t7p : show === "events" ? specials : show === "postmortem" ? postmortems : show === "corrupted" || show === "mars" ? [] : [...episodes, ...minisodes];
   // The newest episode, early ones included — the point of an early episode is that it is
   // reachable and locked, so the featured row links to it like any other. It loses only its play
   // control, below, because there is no public file behind it.
@@ -154,7 +157,23 @@ export default async function EpisodesPage({ searchParams }: { searchParams: Pro
 
       {/* Show hero: trailer (REDACTED) or show art, name + what it is, then a compact latest row.
           Special Events have no trailer or blurb of their own; the videos below are the page. */}
-      {show === "events" ? null : (() => {
+      {show === "events" ? null : show === "mars" ? (
+        <div className="border-b border-line bg-ink-2/60">
+          <Container className="py-8 sm:py-12 grid gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] items-center">
+            <Image src="/home/whats-on-mars.avif" alt="What's on Mars" width={1620} height={1620} sizes="(min-width: 1024px) 22rem, (min-width: 640px) 24rem, 100vw" priority className="w-full max-w-sm mx-auto h-auto border border-line shadow-[0_30px_60px_rgba(0,0,0,.6)]" />
+            <div>
+              <h1 className="display hero-title text-5xl lg:text-[clamp(2.5rem,3.3vw,3.75rem)]"><span className="sr-only">Episodes: </span>What&apos;s on Mars</h1>
+              <p className="mt-4 text-paper/85 max-w-prose">
+                What&apos;s on Mars is a work of unfiction. Mars Donovan is performed by{" "}
+                <Link href="/cast/taylor-michaels" className="underline underline-offset-4 hover:text-yellow">Taylor Michaels</Link>.
+              </p>
+              <div className="mt-5">
+                <PlatformButtons size="sm" links={[{ name: "YouTube", href: EXTERNAL.whatsOnMars, icon: "youtube" as const }]} />
+              </div>
+            </div>
+          </Container>
+        </div>
+      ) : (() => {
         const intro =
           show === "postmortem"
             ? { name: "REDACTED Postmortem", tag: "In-universe spin-off", text: "Postmortem is an in-universe spin-off series, detailing the aberrations featured in each episode as the team debriefs their findings to The Curtain. Starring Lyssa Jay, Derek Moreland, Natalie Light, and Athan.", trailer: EXTERNAL.postmortemTrailerYouTubeId, schedule: <>{onBreak ? "Postmortem schedule TBD" : "Postmortems Tuesdays 9/8c"}</>, countdown: onBreak ? null : <Countdown to="postmortem" prefix="Next in" /> }
@@ -251,7 +270,7 @@ export default async function EpisodesPage({ searchParams }: { searchParams: Pro
           ) : (
             <span />
           )}
-          {list.length > 1 && show !== "events" && (
+          {(show === "mars" || (list.length > 1 && show !== "events")) && (
             <div className="flex gap-1 text-sm" role="group" aria-label="Order">
               {(["oldest", "newest"] as const).map((o) => (
                 <Link key={o} href={href({ order: o })} scroll={false} aria-current={order === o ? "true" : undefined} className={`px-3 py-1.5 border ${order === o ? "border-yellow text-yellow" : "border-line text-muted hover:text-paper"}`}>
@@ -270,6 +289,26 @@ export default async function EpisodesPage({ searchParams }: { searchParams: Pro
             <p className="display text-5xl text-muted/60">CORRUPTED</p>
             <p className="mt-2 text-muted">Coming soon.</p>
           </div>
+        ) : show === "mars" ? (
+          <>
+            <ol className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {(order === "newest" ? [...mars.videos].reverse() : mars.videos).map((v) => (
+                <li key={v.id} className="bg-ink-2/70 border border-line">
+                  <YouTubeLite id={v.id} title={v.title} />
+                  <h2 className="display text-2xl sm:text-3xl leading-none p-4">{v.title}</h2>
+                </li>
+              ))}
+            </ol>
+            <h2 className="display text-3xl sm:text-4xl mt-12">What&apos;s Behind Mars</h2>
+            <ul className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {mars.bloopers.map((v) => (
+                <li key={v.id} className="bg-ink-2/70 border border-line">
+                  <YouTubeLite id={v.id} title={v.title} />
+                  <h3 className="display text-2xl sm:text-3xl leading-none p-4">{v.title}</h3>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : show === "events" ? (
           <>
             <h1 className="sr-only">Episodes: Special Events</h1>
